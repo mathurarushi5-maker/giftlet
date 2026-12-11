@@ -1,0 +1,223 @@
+@import "tailwindcss";
+
+@theme inline {
+  --font-sans: var(--font-nunito);
+  --font-display: var(--font-fraunces);
+  --font-hand: var(--font-caveat);
+  --color-ink: #4a3440;
+  --color-ink-soft: #7a6270;
+  --color-cream: #fffaf3;
+  --color-blush: #f9c6d3;
+  --color-blush-deep: #e8849e;
+  --color-lilac: #d9cbff;
+  --color-mint: #cdeedd;
+  --color-butter: #fde9a9;
+  --color-peach: #ffd3b8;
+  --color-sky: #cfe4fb;
+}
+
+:root {
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='200' height='200'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.25  0 0 0 0 0.2  0 0 0 .09 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  --fibers: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='300'><filter id='f'><feTurbulence type='fractalNoise' baseFrequency='.02 .4' numOctaves='2'/><feColorMatrix values='0 0 0 0 0.45  0 0 0 0 0.3  0 0 0 0 0.15  0 0 0 .16 0'/></filter><rect width='100%' height='100%' filter='url(%23f)'/></svg>");
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  color: var(--color-ink);
+  background:
+    radial-gradient(1200px 600px at 10% -10%, #ffe1ea 0%, transparent 60%),
+    radial-gradient(900px 600px at 110% 10%, #ebe2ff 0%, transparent 60%),
+    radial-gradient(900px 700px at 50% 120%, #fff0d6 0%, transparent 60%),
+    #fffaf5;
+  background-attachment: fixed;
+  font-family: var(--font-nunito), system-ui, sans-serif;
+}
+
+/* global paper grain */
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  background-image: var(--noise);
+  opacity: 0.55;
+  z-index: 100;
+  mix-blend-mode: multiply;
+}
+
+/* ---------- paper textures (gift surfaces) ---------- */
+.paper {
+  position: relative;
+  background-color: var(--paper);
+  color: var(--ink);
+  background-image: var(--noise);
+  container-type: inline-size;
+  overflow: hidden;
+}
+.paper.tex-kraft {
+  background-color: color-mix(in srgb, var(--paper) 30%, #d2ad80);
+  background-image: var(--fibers), var(--noise);
+}
+.paper.tex-linen {
+  background-image:
+    var(--noise),
+    repeating-linear-gradient(0deg, rgb(0 0 0 / 0.025) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgb(0 0 0 / 0.025) 0 1px, transparent 1px 3px);
+}
+.paper.tex-watercolor {
+  background-image:
+    var(--noise),
+    radial-gradient(40% 35% at 15% 20%, color-mix(in srgb, var(--accent) 45%, transparent), transparent 70%),
+    radial-gradient(45% 40% at 85% 80%, color-mix(in srgb, var(--accent2) 55%, transparent), transparent 70%),
+    radial-gradient(30% 30% at 80% 15%, color-mix(in srgb, var(--accent2) 35%, transparent), transparent 70%);
+}
+.paper.tex-dotted {
+  background-image: var(--noise), radial-gradient(color-mix(in srgb, var(--ink) 22%, transparent) 1px, transparent 1.4px);
+  background-size: auto, 4.5cqw 4.5cqw;
+}
+.paper.tex-grid {
+  background-image:
+    var(--noise),
+    linear-gradient(color-mix(in srgb, var(--accent) 35%, transparent) 1px, transparent 1px),
+    linear-gradient(90deg, color-mix(in srgb, var(--accent) 35%, transparent) 1px, transparent 1px);
+  background-size: auto, 5cqw 5cqw, 5cqw 5cqw;
+}
+
+.deckle {
+  box-shadow:
+    0 1px 0 rgb(0 0 0 / 0.04),
+    0 10px 30px -10px rgb(90 50 70 / 0.35),
+    0 2px 6px rgb(90 50 70 / 0.12);
+}
+
+.washi {
+  background-color: var(--tint);
+  opacity: 0.88;
+  background-image: repeating-linear-gradient(45deg, rgb(255 255 255 / 0.35) 0 4px, transparent 4px 9px);
+  clip-path: polygon(2% 0, 98% 4%, 100% 50%, 97% 100%, 3% 96%, 0 50%);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.08);
+}
+
+.polaroid {
+  background: #fffefa;
+  padding: 5% 5% 18% 5%;
+  box-shadow: 0 6px 18px -6px rgb(60 30 40 / 0.35);
+}
+
+/* ---------- UI helpers ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  border-radius: 999px;
+  padding: 0.7rem 1.3rem;
+  font-weight: 800;
+  transition: transform 0.15s ease, box-shadow 0.15s ease, background 0.15s ease;
+  cursor: pointer;
+  user-select: none;
+}
+.btn:hover {
+  transform: translateY(-1px) rotate(-0.5deg);
+}
+.btn:active {
+  transform: translateY(1px);
+}
+.btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+  transform: none;
+}
+.btn-primary {
+  background: linear-gradient(135deg, #ef8fab, #c59bf2);
+  color: white;
+  box-shadow: 0 8px 20px -8px #d77aa0;
+}
+.btn-soft {
+  background: white;
+  color: var(--color-ink);
+  box-shadow: 0 2px 0 rgb(74 52 64 / 0.08), inset 0 0 0 1.5px rgb(74 52 64 / 0.12);
+}
+.btn-ghost {
+  background: transparent;
+  color: var(--color-ink);
+}
+.btn-ghost:hover {
+  background: rgb(255 255 255 / 0.6);
+}
+
+.card-paper {
+  background-color: #fffdf8;
+  background-image: var(--noise);
+  border-radius: 1.25rem;
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.03), 0 14px 40px -18px rgb(110 60 90 / 0.35), inset 0 0 0 1px rgb(74 52 64 / 0.06);
+}
+
+.chip {
+  border-radius: 999px;
+  padding: 0.35rem 0.85rem;
+  font-weight: 700;
+  font-size: 0.85rem;
+  background: white;
+  box-shadow: inset 0 0 0 1.5px rgb(74 52 64 / 0.12);
+  transition: all 0.15s ease;
+  cursor: pointer;
+}
+.chip[data-on="true"] {
+  background: #4a3440;
+  color: white;
+  box-shadow: none;
+}
+
+.field {
+  width: 100%;
+  border-radius: 0.9rem;
+  background: white;
+  padding: 0.65rem 0.9rem;
+  box-shadow: inset 0 0 0 1.5px rgb(74 52 64 / 0.12);
+  outline: none;
+}
+.field:focus {
+  box-shadow: inset 0 0 0 2px #e8849e;
+}
+
+.label {
+  display: block;
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-ink-soft);
+  margin-bottom: 0.4rem;
+}
+
+.squiggle {
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='40' height='8' viewBox='0 0 40 8'><path d='M0 4 Q5 0 10 4 T20 4 T30 4 T40 4' fill='none' stroke='%23ef8fab' stroke-width='2'/></svg>");
+  background-repeat: repeat-x;
+  background-position: 0 100%;
+  padding-bottom: 0.3em;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
+@keyframes floaty {
+  0%, 100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+  50% { transform: translateY(-10px) rotate(calc(var(--r, 0deg) + 2deg)); }
+}
+.floaty {
+  animation: floaty 6s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .floaty { animation: none; }
+  html { scroll-behavior: auto; }
+}

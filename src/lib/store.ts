@@ -40,7 +40,7 @@ export function deleteGift(id: string) {
   localStorage.setItem(KEY, JSON.stringify(all));
 }
 
-export function encodeGift(gift: Gift): string {
+function encodeGift(gift: Gift): string {
   return LZString.compressToEncodedURIComponent(JSON.stringify(gift));
 }
 

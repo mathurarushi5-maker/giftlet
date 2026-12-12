@@ -94,7 +94,7 @@ function Postmark({ place, stamped }: { place: string; stamped: boolean }) {
   );
 }
 
-export function PostcardView({ gift, animate = true }: ViewProps) {
+function PostcardView({ gift, animate = true }: ViewProps) {
   const [back, setBack] = useState(false);
   const [front, rear] = gift.pages;
   return (
@@ -172,7 +172,7 @@ export function RecipeCard({ gift, className = "" }: { gift: Gift; className?: s
   );
 }
 
-export function RecipeView({ gift, animate = true }: ViewProps) {
+function RecipeView({ gift, animate = true }: ViewProps) {
   const [out, setOut] = useState(!animate);
   useEffect(() => {
     if (!animate) return;
@@ -225,7 +225,7 @@ export function BookmarkArt({ gift, animate = false, className = "" }: { gift: G
   );
 }
 
-export function BookmarkView({ gift, animate = true }: ViewProps) {
+function BookmarkView({ gift, animate = true }: ViewProps) {
   const [out, setOut] = useState(!animate);
   useEffect(() => {
     if (!animate) return;
@@ -334,7 +334,7 @@ export function CreaseLines({ shape }: { shape?: string }) {
   );
 }
 
-export function PaperCraftView({ gift, animate = true }: ViewProps) {
+function PaperCraftView({ gift, animate = true }: ViewProps) {
   const c = gift.papercraft ?? { shape: "crane", paper: "#f4a6b8" };
   const [open, setOpen] = useState(!animate);
   const pg = gift.pages[0];
@@ -433,7 +433,7 @@ const shuffled = (n: number) => {
   return a;
 };
 
-export function PuzzleView({ gift, editing = false }: ViewProps) {
+function PuzzleView({ gift, editing = false }: ViewProps) {
   const n = gift.puzzle?.grid ?? 3;
   const pg = gift.pages[0];
   // order[slot] = piece
@@ -565,7 +565,7 @@ function countdown(ms: number) {
   return parts;
 }
 
-export function CapsuleView({ gift, animate = true, preview = false }: ViewProps) {
+function CapsuleView({ gift, animate = true, preview = false }: ViewProps) {
   const unlockAt = gift.capsule?.unlockAt ?? 0;
   const [peek, setPeek] = useState(false);
   const now = useNow(true);
@@ -655,7 +655,7 @@ export function CouponTicket({ c, i, color, redeemed, onRedeem }: { c: { emoji: 
   );
 }
 
-export function CouponsView({ gift, animate = true }: ViewProps) {
+function CouponsView({ gift, animate = true }: ViewProps) {
   const d = gift.coupons!;
   const [redeemed, setRedeemed] = useState<string[]>([]);
   useEffect(() => {
@@ -738,7 +738,7 @@ export function JarArt({ gift, remaining, shaking = false, className = "" }: { g
   );
 }
 
-export function JarView({ gift, animate = true }: ViewProps) {
+function JarView({ gift, animate = true }: ViewProps) {
   const j = gift.jar!;
   const [read, setRead] = useState<string[]>([]);
   const [current, setCurrent] = useState<string | null>(null);
@@ -843,7 +843,7 @@ export function Cassette({ gift, spinning = false, className = "" }: { gift: Gif
   );
 }
 
-export function MixtapeView({ gift, animate = true }: ViewProps) {
+function MixtapeView({ gift, animate = true }: ViewProps) {
   const m = gift.mixtape!;
   const [playing, setPlaying] = useState(false);
   const [track, setTrack] = useState(0);
@@ -855,7 +855,7 @@ export function MixtapeView({ gift, animate = true }: ViewProps) {
   return (
     <div className="flex w-[min(520px,92vw)] flex-col items-center">
       <motion.div className="w-full" initial={animate ? { y: -40, rotate: -8, opacity: 0 } : false} animate={{ y: 0, rotate: -2, opacity: 1 }} transition={{ type: "spring", stiffness: 110, damping: 14 }}>
-        <Cassette gift={gift} spinning={playing || (animate && !playing && track === 0)} />
+        <Cassette gift={gift} spinning={playing} />
       </motion.div>
       <button className="btn btn-primary mt-5 !px-5 !py-2 text-sm" onClick={() => setPlaying((p) => !p)}>{playing ? "⏸ Pause" : "▶ Play side A"}</button>
       <motion.div
@@ -879,7 +879,7 @@ export function MixtapeView({ gift, animate = true }: ViewProps) {
               <span className="min-w-0 flex-1 truncate" style={{ ...hand(), fontSize: 22, lineHeight: 1.1 }}>
                 {t.title} <span className="opacity-60">— {t.artist}</span>
               </span>
-              {t.url && (
+              {t.url && /^https?:\/\//i.test(t.url) && (
                 <a href={t.url} target="_blank" rel="noreferrer" className="shrink-0 rounded-full px-2 py-0.5 text-xs font-bold hover:bg-white" title="Listen">🎧</a>
               )}
             </motion.li>
@@ -980,7 +980,7 @@ export function BraceletArt({ data, animate = false, className = "" }: { data: B
   );
 }
 
-export function BraceletView({ gift, animate = true }: ViewProps) {
+function BraceletView({ gift, animate = true }: ViewProps) {
   const b = gift.bracelet!;
   return (
     <div className="flex w-[min(720px,94vw)] flex-col items-center">
@@ -1005,7 +1005,7 @@ const BOARDS: Record<string, CSSProperties> = {
   paper: { background: "var(--paper)", backgroundImage: "var(--noise)", boxShadow: "inset 0 0 0 1px rgb(0 0 0 / .06), 0 20px 40px -20px rgb(60 30 20 / .4)" },
 };
 
-export function WallNoteCard({ note, delay = 0, animate = false }: { note: WallNote; delay?: number; animate?: boolean }) {
+function WallNoteCard({ note, delay = 0, animate = false }: { note: WallNote; delay?: number; animate?: boolean }) {
   return (
     <motion.div
       className="relative mb-4 break-inside-avoid rounded-sm px-4 pb-3 pt-6 shadow-md"
@@ -1076,7 +1076,7 @@ export function WallBoard({ gift, notes, animate = false, compact = false }: { g
   );
 }
 
-export function WallView({ gift, animate = true, contribute = false, editing = false }: ViewProps) {
+function WallView({ gift, animate = true, contribute = false, editing = false }: ViewProps) {
   const [notes, setNotes] = useState(gift.wall!.notes);
   const [adding, setAdding] = useState(contribute);
   const [link, setLink] = useState<string | null>(null);
@@ -1165,7 +1165,7 @@ export function CareBox({ gift, open = false, className = "", onClick }: { gift:
   );
 }
 
-export function CarePackageView({ gift, animate = true }: ViewProps) {
+function CarePackageView({ gift, animate = true }: ViewProps) {
   const c = gift.carepackage!;
   const [open, setOpen] = useState(!animate);
   const [pick, setPick] = useState<string | null>(null);

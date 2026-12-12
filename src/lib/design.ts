@@ -21,7 +21,7 @@ export const PALETTES: Palette[] = [
   { id: "night", name: "Starry night", paper: "#2d2f55", ink: "#f6eeff", accent: "#b8a1ff", accent2: "#ffd1e8", bg: "linear-gradient(135deg,#1f2144,#3b2f63 55%,#5a3a6e)" },
 ];
 
-export const paletteById = (id: string) => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
+const paletteById = (id: string) => PALETTES.find((p) => p.id === id) ?? PALETTES[0];
 
 export const paletteVars = (id: string): CSSProperties => {
   const p = paletteById(id);

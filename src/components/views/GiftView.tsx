@@ -9,7 +9,7 @@ import type { Gift } from "@/lib/types";
 import { MORE_VIEWS, type ViewProps } from "./MoreViews";
 
 /* ---------------- Card: folds open ---------------- */
-export function CardView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
+function CardView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
   const [open, setOpen] = useState(false);
   const [cover, inside] = gift.pages;
   return (
@@ -55,7 +55,7 @@ export function CardView({ gift, animate = true }: { gift: Gift; animate?: boole
 }
 
 /* ---------------- Album: page flip ---------------- */
-export function AlbumView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
+function AlbumView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
   const total = gift.pages.length + 2;
   const [[i, dir], setI] = useState<[number, number]>([0, 1]);
   const go = (d: number) => setI(([cur]) => [Math.max(0, Math.min(total - 1, cur + d)), d]);
@@ -129,7 +129,7 @@ export function AlbumView({ gift, animate = true }: { gift: Gift; animate?: bool
 }
 
 /* ---------------- Letter: envelope + wax seal ---------------- */
-export function LetterPaper({ gift, className = "" }: { gift: Gift; className?: string }) {
+function LetterPaper({ gift, className = "" }: { gift: Gift; className?: string }) {
   const l = gift.letter!;
   const scale = l.font === "homemade" ? 0.72 : l.font === "dancing" || l.font === "fraunces" ? 0.9 : 1;
   return (
@@ -161,7 +161,7 @@ export function WaxSeal({ color, icon, size = 64 }: { color: string; icon: strin
   );
 }
 
-export function LetterView({ gift }: { gift: Gift }) {
+function LetterView({ gift }: { gift: Gift }) {
   const l = gift.letter!;
   const [stage, setStage] = useState<"sealed" | "opening" | "reading">("sealed");
   const open = () => {
@@ -252,7 +252,7 @@ export function LetterView({ gift }: { gift: Gift }) {
 }
 
 /* ---------------- Bouquet + Collage ---------------- */
-export function BouquetView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
+function BouquetView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
   return (
     <div className="w-[min(440px,86vw)]">
       <Bouquet data={gift.bouquet!} bloom={animate} />
@@ -260,7 +260,7 @@ export function BouquetView({ gift, animate = true }: { gift: Gift; animate?: bo
   );
 }
 
-export function CollageView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
+function CollageView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
   return (
     <div className="w-[min(780px,92vw)]">
       <PageView page={gift.pages[0]} texture={gift.texture} aspect={PAGE_ASPECT.collage} className="deckle rounded-md" animate={animate} delay={0.2} />

@@ -173,8 +173,8 @@ function Editor() {
 
       {/* top bar */}
       <header className="sticky top-0 z-40 border-b border-ink/5 bg-cream/80 backdrop-blur-md">
-        <div className="flex items-center gap-3 px-4 py-2.5">
-          <Logo className="hidden sm:inline-flex" />
+        <div className="flex items-center gap-2 px-4 py-2.5 sm:gap-3">
+          <Logo className="max-sm:!hidden" />
           <span className="hidden h-6 w-px bg-ink/10 sm:block" />
           <span className="text-xl" aria-hidden>{meta.emoji}</span>
           <input
@@ -184,8 +184,8 @@ function Editor() {
             onChange={(e) => patchGift({ title: e.target.value })}
           />
           <span className="hidden text-xs font-bold text-ink-soft md:block">Saved on this device</span>
-          <button className="btn btn-soft !py-2" onClick={() => setPreview(true)}>👀 Preview</button>
-          <button className="btn btn-primary !py-2" onClick={openShare}>💌 Share</button>
+          <button className="btn btn-soft shrink-0 !py-2 max-sm:!px-3" onClick={() => setPreview(true)} aria-label="Preview">👀<span className="max-sm:hidden">Preview</span></button>
+          <button className="btn btn-primary shrink-0 !py-2 max-sm:!px-4" onClick={openShare}>💌 Share</button>
         </div>
       </header>
 
@@ -201,7 +201,7 @@ function Editor() {
         )}
       </AnimatePresence>
 
-      <div className="grid flex-1 gap-4 p-4 lg:grid-cols-[270px_minmax(0,1fr)_300px]">
+      <div className="grid flex-1 grid-cols-[minmax(0,1fr)] gap-4 p-4 lg:grid-cols-[270px_minmax(0,1fr)_300px]">
         {/* LEFT */}
         <aside className="card-paper order-2 h-fit p-4 lg:order-1 lg:sticky lg:top-20 lg:max-h-[calc(100vh-6rem)] lg:overflow-auto">
           {isCanvas && (

@@ -3,7 +3,7 @@
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
 import { useParams, useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Suspense, useEffect, useRef, useState } from "react";
 import { Header } from "@/components/Header";
 import { toast } from "@/components/Toaster";
 import { AI_STEPS, EXAMPLE_IDEAS, generateDraft } from "@/lib/ai";
@@ -38,6 +38,15 @@ function Create() {
   const router = useRouter();
   const params = useSearchParams();
   const meta = giftTypeMeta(type);
+  const chipsRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const row = chipsRef.current;
+    const on = row?.querySelector<HTMLElement>('[data-on="true"]');
+    if (row && on && row.scrollWidth > row.clientWidth) row.scrollLeft = on.offsetLeft - (row.clientWidth - on.offsetWidth) / 2;
+  }, [type]);
+  const nameWords = meta.name.toLowerCase().split(" ");
+  const nameTail = nameWords.pop();
+  const nameHead = nameWords.join(" ");
   const scratchCopy = SCRATCH[type] ?? {
     intro: `Start with a blank ${meta.name.toLowerCase()}. Drag in stickers, washi tape and your own photos, then write in handwritten fonts on textured paper.`,
     points: CANVAS_TYPES.includes(type) ? CANVAS_POINTS : [],
@@ -75,21 +84,25 @@ function Create() {
     <div className="min-h-screen">
       <Header />
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-10">
-        <div className="flex flex-wrap gap-2">
+        <div ref={chipsRef} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {GIFT_TYPES.map((g) => (
-            <Link key={g.type} href={`/create/${g.type}${params.get("mode") === "ai" ? "?mode=ai" : ""}`} className="chip" data-on={g.type === type}>
+            <Link key={g.type} href={`/create/${g.type}${params.get("mode") === "ai" ? "?mode=ai" : ""}`} className="chip shrink-0" data-on={g.type === type}>
               {g.emoji} {g.name}
             </Link>
           ))}
         </div>
-        <h1 className="mt-6 font-display text-4xl font-bold sm:text-5xl">
-          Let&apos;s make a <span className="squiggle italic">{meta.name.toLowerCase()}</span> {meta.emoji}
+        <h1 className="mt-6 pb-2 font-display text-4xl font-bold leading-[1.25] sm:text-5xl">
+          Let&apos;s make a{" "}
+          {nameHead && <><span className="squiggle italic">{nameHead}</span>{" "}</>}
+          <span className="whitespace-nowrap">
+            <span className="squiggle italic">{nameTail}</span>&nbsp;{meta.emoji}
+          </span>
         </h1>
-        <p className="mt-2 text-lg text-ink-soft">{meta.blurb} {meta.touch}.</p>
+        <p className="mt-3 text-lg text-ink-soft">{meta.blurb} {meta.touch}.</p>
 
         <div className="mt-10 grid gap-6 lg:grid-cols-[1fr_1.35fr]">
           {/* scratch */}
-          <div className="card-paper flex flex-col p-7">
+          <div className="card-paper flex flex-col p-7 lg:sticky lg:top-24 lg:self-start">
             <div className="text-5xl">✂️</div>
             <h2 className="mt-3 font-display text-2xl font-bold">Make it from scratch</h2>
             <p className="mt-2 text-ink-soft">
@@ -112,15 +125,13 @@ function Create() {
             <div className="pointer-events-none absolute -bottom-16 left-10 h-48 w-48 rounded-full bg-blush/50 blur-3xl" />
             <div className="relative">
               <div className="flex items-start justify-between gap-4">
-                <div>
-                  <div className="text-5xl">✨</div>
-                  <h2 className="mt-3 font-display text-2xl font-bold">Let AI make it</h2>
-                  <p className="mt-1 text-ink-soft">Share the idea and we&apos;ll draft the words, colors and layout. You can still edit everything afterwards.</p>
-                </div>
+                <div className="text-5xl">✨</div>
                 <button className="btn btn-ghost shrink-0 !px-3 !py-1.5 text-sm" onClick={() => setBrief(EXAMPLE_IDEAS[type])}>
                   🎲 Try an example
                 </button>
               </div>
+              <h2 className="mt-3 font-display text-2xl font-bold">Let AI make it</h2>
+              <p className="mt-1 text-ink-soft">Share the idea and we&apos;ll draft the words, colors and layout. You can still edit everything afterwards.</p>
 
               <div className="mt-5 grid grid-cols-2 gap-3">
                 <label>

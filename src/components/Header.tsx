@@ -14,12 +14,12 @@ export function Logo({ className = "" }: { className?: string }) {
 export function Header() {
   return (
     <header className="sticky top-0 z-40 border-b border-ink/5 bg-cream/70 backdrop-blur-md">
-      <div className="mx-auto flex max-w-6xl items-center justify-between px-5 py-3">
+      <div className="mx-auto flex max-w-6xl items-center justify-between gap-3 px-5 py-3">
         <Logo />
-        <nav className="flex items-center gap-1 text-sm font-bold">
-          <Link href="/#types" className="btn btn-ghost !px-3 !py-2">Make a gift</Link>
+        <nav className="flex items-center gap-1 whitespace-nowrap text-sm font-bold">
+          <Link href="/#types" className="btn btn-ghost !px-3 !py-2 max-sm:!hidden">Make a gift</Link>
           <Link href="/#my-gifts" className="btn btn-ghost !px-3 !py-2">My gifts</Link>
-          <Link href="/create/card?mode=ai" className="btn btn-primary !px-4 !py-2 ml-1">✨ Let AI make it</Link>
+          <Link href="/create/card?mode=ai" className="btn btn-primary ml-1 !px-4 !py-2"><span className="sm:hidden">✨ AI make it</span><span className="max-sm:hidden">✨ Let AI make it</span></Link>
         </nav>
       </div>
     </header>

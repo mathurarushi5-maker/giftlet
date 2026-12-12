@@ -32,6 +32,9 @@ export default function CreatePage() {
   );
 }
 
+// Switching type via the chip row keeps the scroll position instead of jumping to the AI form.
+let typeSwitchAt = 0;
+
 function Create() {
   const { type: raw } = useParams<{ type: string }>();
   const type = (GIFT_TYPES.some((g) => g.type === raw) ? raw : "card") as GiftType;
@@ -55,6 +58,7 @@ function Create() {
   const [step, setStep] = useState(-1);
 
   useEffect(() => {
+    if (Date.now() - typeSwitchAt < 1500) return;
     if (params.get("mode") === "ai") document.getElementById("ai")?.scrollIntoView({ behavior: "smooth", block: "center" });
   }, [params]);
 
@@ -86,7 +90,7 @@ function Create() {
       <div className="mx-auto max-w-6xl px-5 pb-20 pt-10">
         <div ref={chipsRef} className="relative -mx-5 flex gap-2 overflow-x-auto px-5 pb-1 [scrollbar-width:none] sm:mx-0 sm:flex-wrap sm:overflow-visible sm:px-0">
           {GIFT_TYPES.map((g) => (
-            <Link key={g.type} href={`/create/${g.type}${params.get("mode") === "ai" ? "?mode=ai" : ""}`} className="chip shrink-0" data-on={g.type === type}>
+            <Link key={g.type} scroll={false} onClick={() => (typeSwitchAt = Date.now())} href={`/create/${g.type}${params.get("mode") === "ai" ? "?mode=ai" : ""}`} className="chip shrink-0" data-on={g.type === type}>
               {g.emoji} {g.name}
             </Link>
           ))}

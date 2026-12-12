@@ -60,6 +60,7 @@ export function ElementContent({ el, emptyPhotoHint = false }: { el: GiftElement
       );
       if (el.frame === "round")
         return <div className="aspect-square overflow-hidden rounded-full shadow-md ring-4 ring-white">{inner}</div>;
+      if (el.frame === "wide") return <div className="aspect-[3/2] overflow-hidden rounded-sm shadow-md">{inner}</div>;
       if (el.frame === "plain") return <div className="aspect-[4/5] overflow-hidden rounded-sm shadow-md">{inner}</div>;
       return (
         <div className="polaroid">
@@ -78,6 +79,7 @@ export function PageView({
   animate = false,
   delay = 0,
   children,
+  underlay,
   style,
 }: {
   page: Page;
@@ -87,10 +89,12 @@ export function PageView({
   animate?: boolean;
   delay?: number;
   children?: ReactNode;
+  underlay?: ReactNode;
   style?: CSSProperties;
 }) {
   return (
     <div className={`paper tex-${texture} ${className}`} style={{ aspectRatio: aspect, ...style }}>
+      {underlay}
       {page.elements.map((el, i) => (
         <div key={el.id} style={elementBoxStyle(el)}>
           {animate ? (

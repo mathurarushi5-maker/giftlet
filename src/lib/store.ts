@@ -185,5 +185,181 @@ export function blankGift(type: GiftType): Gift {
           tag: "For you ♡",
         },
       };
+    case "postcard":
+      return {
+        ...base,
+        title: "Wish you were here",
+        palette: "sky",
+        pages: [
+          page([
+            photoEl({ x: 50, y: 50, w: 100, frame: "wide", rot: 0 }),
+            textEl({ text: "Greetings from\nsomewhere lovely", x: 30, y: 80, w: 50, size: 5, color: "#ffffff", font: "dancing" }),
+          ]),
+          page([
+            textEl({ text: "Hi ___!\n\nWrite a little note here…", x: 27, y: 45, w: 44, size: 3.6, align: "left" }),
+            textEl({ text: "To: ___", x: 76, y: 58, w: 38, size: 3.8, align: "left" }),
+          ]),
+        ],
+        postcard: { stamp: "🌷", place: "Somewhere lovely" },
+      };
+    case "recipe":
+      return {
+        ...base,
+        title: "A recipe for you",
+        palette: "peach",
+        pages: [],
+        recipe: {
+          dish: "Grandma's cinnamon cookies",
+          emoji: "🍪",
+          serves: "a whole family",
+          time: "30 min",
+          ingredients: ["2 cups flour", "1 cup butter, softened", "¾ cup brown sugar", "2 tsp cinnamon", "a pinch of love"],
+          steps: ["Cream the butter and sugar.", "Fold in the flour and cinnamon.", "Roll into balls and bake at 180°C for 12 minutes."],
+          note: "Best eaten warm, together.",
+          font: "patrick",
+        },
+      };
+    case "bookmark":
+      return {
+        ...base,
+        title: "A bookmark",
+        palette: "lavender",
+        texture: "watercolor",
+        pages: [
+          page([
+            stickerEl("🌙", { x: 50, y: 12, w: 40 }),
+            textEl({ text: "Write a favorite quote here", x: 50, y: 48, w: 84, size: 11 }),
+            textEl({ text: "for ___", x: 50, y: 86, w: 80, size: 10, font: "dancing" }),
+          ]),
+        ],
+        bookmark: { tassel: "#bfaaf2" },
+      };
+    case "papercraft":
+      return {
+        ...base,
+        title: "A little paper crane",
+        palette: "blush",
+        pages: [
+          page([
+            textEl({ text: "Unfold me ♡\n\nWrite your hidden message here…", y: 46, w: 78, size: 6.5 }),
+            stickerEl("🌸", { x: 80, y: 82, w: 12, rot: 10 }),
+          ]),
+        ],
+        papercraft: { shape: "crane", paper: "#f4a6b8" },
+      };
+    case "puzzle":
+      return {
+        ...base,
+        title: "Solve me!",
+        palette: "mint",
+        pages: [
+          page([
+            photoEl({ x: 50, y: 42, w: 74, frame: "plain", rot: 0 }),
+            textEl({ text: "Your secret message", x: 50, y: 88, w: 84, size: 7 }),
+            stickerEl("✨", { x: 12, y: 10, w: 10 }),
+          ]),
+        ],
+        puzzle: { grid: 3 },
+      };
+    case "capsule":
+      return {
+        ...base,
+        title: "Open in a year",
+        palette: "night",
+        texture: "cotton",
+        pages: [
+          page([
+            textEl({ text: "Dear future you,", x: 50, y: 12, w: 80, size: 7, font: "dancing" }),
+            textEl({ text: "Write what you hope for them, what you want them to remember…", x: 50, y: 48, w: 82, size: 5.4, align: "left" }),
+            stickerEl("⭐", { x: 84, y: 86, w: 12 }),
+          ]),
+        ],
+        capsule: { unlockAt: Date.now() + 365 * 86400000, teaser: "Something from the past is waiting for you." },
+      };
+    case "coupons":
+      return {
+        ...base,
+        title: "A book of coupons",
+        palette: "peach",
+        pages: [],
+        coupons: {
+          color: "#ffb98a",
+          items: [
+            { id: uid(), emoji: "🥞", title: "Breakfast in bed", detail: "Pancakes, coffee, the works." },
+            { id: uid(), emoji: "🎬", title: "Movie night, your pick", detail: "No complaining. Snacks included." },
+            { id: uid(), emoji: "🫂", title: "One giant hug", detail: "Redeemable any time, no expiry." },
+          ],
+        },
+      };
+    case "jar":
+      return {
+        ...base,
+        title: "A jar of notes",
+        palette: "blush",
+        pages: [],
+        jar: {
+          label: "Open when you need a smile",
+          lid: "#d7b48a",
+          notes: ["You make every room warmer.", "Remember that terrible karaoke night? Iconic.", "I'm proud of you. Always."].map((text) => ({ id: uid(), text })),
+        },
+      };
+    case "mixtape":
+      return {
+        ...base,
+        title: "A mixtape for you",
+        palette: "lavender",
+        pages: [],
+        mixtape: {
+          label: "songs for you",
+          shell: "#bfaaf2",
+          note: "Press play when you miss me.",
+          tracks: [
+            { id: uid(), title: "Here Comes the Sun", artist: "The Beatles" },
+            { id: uid(), title: "Dreams", artist: "Fleetwood Mac" },
+            { id: uid(), title: "Lovely Day", artist: "Bill Withers" },
+          ],
+        },
+      };
+    case "bracelet":
+      return {
+        ...base,
+        title: "A friendship bracelet",
+        palette: "peach",
+        pages: [],
+        bracelet: { threads: ["#f4a6b8", "#f6c453", "#94d3b4", "#9fc8f2"], pattern: "chevron", beads: "BFF", charm: "💖", note: "Matching ones, forever." },
+      };
+    case "wall":
+      return {
+        ...base,
+        title: "From all of us",
+        palette: "cocoa",
+        pages: [],
+        wall: {
+          heading: "We love you!",
+          board: "cork",
+          notes: [{ id: uid(), author: "me", text: "Pin your first note here, then share the link so friends can add theirs.", color: "#fff3a8", emoji: "📌", rot: -3 }],
+        },
+      };
+    case "carepackage":
+      return {
+        ...base,
+        title: "A care package",
+        palette: "mint",
+        pages: [],
+        carepackage: {
+          box: "#d7b48a",
+          label: "Handle with care",
+          items: [
+            { id: uid(), emoji: "🍵", title: "A cup of tea", message: "Put the kettle on and take five minutes for yourself." },
+            { id: uid(), emoji: "🧦", title: "Fuzzy socks", message: "For maximum couch comfort." },
+            { id: uid(), emoji: "💌", title: "A pep talk", message: "You've got this. You always do." },
+          ],
+        },
+      };
   }
+}
+
+/** URL that opens a memory wall straight into "add your note" mode. */
+export function contributeUrl(gift: Gift): string {
+  return `${window.location.origin}/g?add=1#${encodeGift(gift)}`;
 }

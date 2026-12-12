@@ -113,18 +113,40 @@ export const ENVELOPES = ["#f6d9c7", "#f8d3dc", "#e3dafc", "#d4eedf", "#f3e4c4",
 export const SEALS = ["#b0323f", "#c25b7a", "#6c4fb0", "#2f6b55", "#b8860b", "#1f2a44"];
 export const SEAL_ICONS = ["♥", "✿", "★", "☾", "❀", "✉"];
 
+export type GiftGroup = "Classics" | "Keepsakes" | "Playful" | "Together";
+
+export const GIFT_GROUPS: { id: GiftGroup; blurb: string }[] = [
+  { id: "Classics", blurb: "The handmade staples, done the old-fashioned way." },
+  { id: "Keepsakes", blurb: "Things to hold onto and come back to." },
+  { id: "Playful", blurb: "Gifts you tap, shake, solve and play." },
+  { id: "Together", blurb: "Gifts that hold a lot of love, or a lot of people." },
+];
+
 export const GIFT_TYPES: {
   type: GiftType;
   name: string;
   emoji: string;
   blurb: string;
   touch: string;
+  group: GiftGroup;
 }[] = [
-  { type: "card", name: "Card", emoji: "💌", blurb: "A folded card with a cover and an inside message.", touch: "Folds open for the recipient" },
-  { type: "bouquet", name: "Bouquet", emoji: "💐", blurb: "Pick flowers, arrange them, wrap them and tie on a tag.", touch: "Blooms on arrival" },
-  { type: "album", name: "Photo album", emoji: "📔", blurb: "Pages of photos, captions and doodles.", touch: "Pages flip like a real book" },
-  { type: "letter", name: "Letter", emoji: "✉️", blurb: "A handwritten letter on textured paper.", touch: "Envelope and wax seal" },
-  { type: "collage", name: "Collage", emoji: "🖼️", blurb: "A free-form canvas of photos, tape, notes and stickers.", touch: "Pieces drop into place" },
+  { type: "card", name: "Card", emoji: "💌", blurb: "A folded card with a cover and an inside message.", touch: "Folds open for the recipient", group: "Classics" },
+  { type: "letter", name: "Letter", emoji: "✉️", blurb: "A handwritten letter on textured paper.", touch: "Envelope and wax seal", group: "Classics" },
+  { type: "postcard", name: "Postcard", emoji: "🏞️", blurb: "A photo on the front, a note and a stamp on the back.", touch: "Flips over and gets postmarked", group: "Classics" },
+  { type: "bouquet", name: "Bouquet", emoji: "💐", blurb: "Pick flowers, arrange them, wrap them and tie on a tag.", touch: "Blooms on arrival", group: "Classics" },
+  { type: "papercraft", name: "Paper craft", emoji: "🦢", blurb: "An origami crane, heart, star or boat, or a pop-up card, with a note hidden inside.", touch: "Unfolds to reveal your message", group: "Classics" },
+  { type: "album", name: "Photo album", emoji: "📔", blurb: "Pages of photos, captions and doodles.", touch: "Pages flip like a real book", group: "Keepsakes" },
+  { type: "collage", name: "Collage", emoji: "🖼️", blurb: "A free-form canvas of photos, tape, notes and stickers.", touch: "Pieces drop into place", group: "Keepsakes" },
+  { type: "recipe", name: "Recipe card", emoji: "🥧", blurb: "A family recipe, or a recipe for something sweeter, on a lined index card.", touch: "Slides out of a recipe tin", group: "Keepsakes" },
+  { type: "bookmark", name: "Bookmark", emoji: "🔖", blurb: "A slim bookmark with a quote, a doodle and a tassel.", touch: "Slips out of a book", group: "Keepsakes" },
+  { type: "capsule", name: "Time capsule", emoji: "⏳", blurb: "A message sealed until a date you choose.", touch: "Counts down, then unlocks", group: "Keepsakes" },
+  { type: "coupons", name: "Coupon book", emoji: "🎟️", blurb: "Redeemable promises: breakfast in bed, one free hug, movie pick.", touch: "Tear off a coupon to redeem it", group: "Playful" },
+  { type: "jar", name: "Jar of notes", emoji: "🫙", blurb: "A jar full of folded notes: reasons, memories, open-whens.", touch: "Shake it to pull a note", group: "Playful" },
+  { type: "mixtape", name: "Mixtape", emoji: "📼", blurb: "A cassette with a hand-lettered label and a tracklist.", touch: "Reels spin as the tracklist unrolls", group: "Playful" },
+  { type: "bracelet", name: "Friendship bracelet", emoji: "🧶", blurb: "Pick threads, a pattern, letter beads and a charm.", touch: "Weaves itself knot by knot", group: "Playful" },
+  { type: "puzzle", name: "Puzzle", emoji: "🧩", blurb: "A photo and a message cut into jigsaw pieces.", touch: "They solve it to read it", group: "Playful" },
+  { type: "wall", name: "Memory wall", emoji: "📌", blurb: "A group gift: everyone pins a note to the same board.", touch: "Friends add notes via a link", group: "Together" },
+  { type: "carepackage", name: "Care package", emoji: "📦", blurb: "A box of little things: tea, a playlist, a pep talk, a coupon.", touch: "Items pop out of the box", group: "Together" },
 ];
 
 export const giftTypeMeta = (t: GiftType) => GIFT_TYPES.find((g) => g.type === t)!;
@@ -136,7 +158,45 @@ export const PAGE_ASPECT: Record<GiftType, number> = {
   collage: 4 / 3,
   letter: 3 / 4,
   bouquet: 4 / 5,
+  postcard: 3 / 2,
+  recipe: 5 / 3,
+  bookmark: 1 / 3,
+  coupons: 5 / 2,
+  jar: 1,
+  mixtape: 8 / 5,
+  bracelet: 2,
+  papercraft: 1,
+  puzzle: 1,
+  wall: 4 / 3,
+  carepackage: 1,
+  capsule: 3 / 4,
 };
+
+/** Gift types edited on the drag-and-drop page canvas. */
+export const CANVAS_TYPES: GiftType[] = ["card", "album", "collage", "postcard", "bookmark", "papercraft", "puzzle", "capsule"];
+
+export const STAMPS = ["🌷", "🏔️", "🌊", "🗼", "🌵", "🐚", "🦋", "🍋", "🌙", "🚲"];
+export const THREADS = ["#f4a6b8", "#e85d75", "#ffb98a", "#f6c453", "#94d3b4", "#9fc8f2", "#bfaaf2", "#ffffff", "#4a3440", "#2f6b55"];
+export const BRACELET_PATTERNS = [
+  { id: "chevron", name: "Chevron" },
+  { id: "stripes", name: "Candy stripe" },
+  { id: "diamond", name: "Diamond" },
+  { id: "candy", name: "Spiral" },
+] as const;
+export const CHARMS = ["", "💖", "⭐", "🌙", "🍀", "🦋", "🌸", "🐚", "🍓", "🔑"];
+export const CRAFT_SHAPES = [
+  { id: "crane", name: "Crane", emoji: "🦢" },
+  { id: "heart", name: "Heart", emoji: "❤️" },
+  { id: "star", name: "Star", emoji: "⭐" },
+  { id: "boat", name: "Boat", emoji: "⛵" },
+  { id: "popup", name: "Pop-up card", emoji: "🎪" },
+] as const;
+export const CRAFT_PAPERS = ["#f4a6b8", "#ffb98a", "#f6c453", "#94d3b4", "#9fc8f2", "#bfaaf2", "#e85d75", "#fdfaf3"];
+export const NOTE_COLORS = ["#fff3a8", "#ffd6e0", "#d4f0e2", "#dbe9ff", "#eadcff", "#ffe2c7", "#ffffff"];
+export const BOX_COLORS = ["#d7b48a", "#f7b8c8", "#cbb7f5", "#b5e0cb", "#9fc8f2", "#f6c453"];
+export const SHELL_COLORS = ["#f4a6b8", "#bfaaf2", "#94d3b4", "#9fc8f2", "#f6c453", "#2b2b33", "#fdfaf3"];
+export const LID_COLORS = ["#d7b48a", "#e85d75", "#bfaaf2", "#94d3b4", "#f6c453", "#c0c0c8"];
+export const COUPON_COLORS = ["#f4a6b8", "#ffb98a", "#f6c453", "#94d3b4", "#9fc8f2", "#bfaaf2"];
 
 export const OCCASIONS = ["Birthday", "Anniversary", "Thank you", "Just because", "Congrats", "Get well", "Sorry", "Miss you", "Graduation", "New baby", "Wedding", "Farewell"];
 export const VIBES = ["Cozy", "Dreamy", "Playful", "Romantic", "Elegant", "Fresh"];

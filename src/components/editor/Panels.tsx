@@ -167,7 +167,7 @@ export function Inspector({
           {el.scene && !el.src && <p className="text-xs text-ink-soft">This is an AI placeholder — swap in a real photo.</p>}
           <Section title="Frame">
             <div className="flex gap-1">
-              {(["polaroid", "plain", "round"] as const).map((f) => (
+              {(["polaroid", "plain", "wide", "round"] as const).map((f) => (
                 <button key={f} className="chip capitalize" data-on={(el.frame ?? "polaroid") === f} onClick={() => onChange({ frame: f })}>{f}</button>
               ))}
             </div>

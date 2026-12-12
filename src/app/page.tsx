@@ -3,14 +3,17 @@
 import { motion } from "framer-motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState, type ReactNode } from "react";
 import { Bouquet } from "@/components/Bouquet";
 import { Header, Logo } from "@/components/Header";
 import { PageView } from "@/components/PageView";
 import { toast } from "@/components/Toaster";
 import { WaxSeal } from "@/components/views/GiftView";
+import {
+  BookmarkArt, BraceletArt, CapsuleArt, CareBox, Cassette, CouponTicket, JarArt, OrigamiShape, PuzzleCuts, RecipeCard, WallBoard,
+} from "@/components/views/MoreViews";
 import { EXAMPLE_IDEAS, generateDraft } from "@/lib/ai";
-import { GIFT_TYPES, PAGE_ASPECT, paletteVars } from "@/lib/design";
+import { GIFT_GROUPS, GIFT_TYPES, PAGE_ASPECT, paletteVars } from "@/lib/design";
 import { blankGift, deleteGift, listGifts, saveGift, shareUrl } from "@/lib/store";
 import type { Gift, GiftType } from "@/lib/types";
 
@@ -44,8 +47,44 @@ function Thumb({ gift }: { gift: Gift }) {
         <p className="absolute bottom-2 left-3 font-hand text-sm" style={{ color: "var(--ink)" }}>to {gift.to || "you"}</p>
       </div>
     );
+  const wrap = (w: string, node: ReactNode) => (
+    <div className={`mx-auto ${w}`} style={vars}>
+      {node}
+    </div>
+  );
+  switch (gift.type) {
+    case "recipe":
+      return wrap("w-[92%] -rotate-2", <RecipeCard gift={gift} />);
+    case "bookmark":
+      return wrap("w-[24%] mt-8 rotate-6", <BookmarkArt gift={gift} />);
+    case "papercraft":
+      return wrap("w-[62%]", <OrigamiShape shape={gift.papercraft!.shape} color={gift.papercraft!.paper} className="w-full" />);
+    case "puzzle":
+      return wrap("w-[56%] rotate-2", <PageView page={gift.pages[0]} texture={gift.texture} aspect={1} className="rounded-md shadow-lg" underlay={<PuzzleCuts n={gift.puzzle!.grid} />} />);
+    case "capsule":
+      return wrap("w-[34%]", <CapsuleArt />);
+    case "coupons":
+      return wrap(
+        "w-[90%] space-y-2",
+        gift.coupons!.items.slice(0, 2).map((c, i) => (
+          <div key={c.id} style={{ rotate: `${i ? 2 : -2}deg` }}>
+            <CouponTicket c={c} i={i} color={gift.coupons!.color} />
+          </div>
+        )),
+      );
+    case "jar":
+      return wrap("w-[44%]", <JarArt gift={gift} />);
+    case "mixtape":
+      return wrap("w-[82%] -rotate-3", <Cassette gift={gift} />);
+    case "bracelet":
+      return wrap("w-full", <BraceletArt data={gift.bracelet!} className="w-full" />);
+    case "wall":
+      return wrap("w-[150%] -ml-[25%] scale-[.62] origin-top", <WallBoard gift={{ ...gift, to: "" }} notes={gift.wall!.notes.slice(0, 4)} compact />);
+    case "carepackage":
+      return wrap("w-[60%]", <CareBox gift={gift} />);
+  }
   const pg = gift.pages[0];
-  const width = gift.type === "card" ? "w-[56%]" : gift.type === "album" ? "w-[66%]" : "w-[86%]";
+  const width = gift.type === "card" ? "w-[56%]" : gift.type === "album" ? "w-[66%]" : gift.type === "postcard" ? "w-[90%] -rotate-2" : "w-[86%]";
   return (
     <div className={`mx-auto ${width}`} style={vars}>
       <PageView page={pg} texture={gift.texture} aspect={PAGE_ASPECT[gift.type]} className={`rounded-md shadow-lg ${gift.type === "collage" ? "deckle" : ""}`} />
@@ -105,7 +144,7 @@ export default function Home() {
         ))}
         <div className="relative mx-auto max-w-4xl px-5 pb-24 pt-20 text-center sm:pt-28">
           <motion.p initial={{ opacity: 0, y: 8 }} animate={{ opacity: 1, y: 0 }} className="font-hand text-2xl text-blush-deep">
-            cards · bouquets · albums · letters · collages
+            cards · bouquets · mixtapes · jars of notes · and more
           </motion.p>
           <motion.h1
             initial={{ opacity: 0, y: 14 }}
@@ -141,9 +180,9 @@ export default function Home() {
       <section className="mx-auto max-w-6xl px-5 pb-20">
         <div className="grid gap-5 md:grid-cols-3">
           {[
-            { n: "1", t: "Pick a gift", d: "A card, bouquet, photo album, letter or collage.", e: "🎁", bg: "bg-blush/50" },
+            { n: "1", t: "Pick a gift", d: `${GIFT_TYPES.length} kinds, from cards and bouquets to mixtapes, puzzles and group memory walls.`, e: "🎁", bg: "bg-blush/50" },
             { n: "2", t: "Make it yours", d: "Build it by hand, or share the idea and let AI draft it. You can change every detail.", e: "🖍️", bg: "bg-lilac/50" },
-            { n: "3", t: "Send the link", d: "They open it with a little unwrap: cards fold open, flowers bloom, seals break.", e: "💌", bg: "bg-mint/60" },
+            { n: "3", t: "Send the link", d: "They open it with a little unwrap: cards fold open, flowers bloom, jars shake, puzzles get solved.", e: "💌", bg: "bg-mint/60" },
           ].map((s, i) => (
             <div key={s.n} className={`card-paper relative p-6 ${i === 1 ? "md:translate-y-4" : ""}`}>
               <div className={`grid h-14 w-14 place-items-center rounded-2xl text-3xl ${s.bg}`}>{s.e}</div>
@@ -160,46 +199,61 @@ export default function Home() {
       <section id="types" className="scroll-mt-20 bg-white/40 py-20">
         <div className="mx-auto max-w-6xl px-5">
           <h2 className="font-display text-4xl font-bold">What are we making?</h2>
-          <p className="mt-2 text-lg text-ink-soft">Five kinds of gifts, each with its own reveal.</p>
-          <div className="mt-10 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {GIFT_TYPES.map((g, i) => (
-              <motion.div
-                key={g.type}
-                initial={{ opacity: 0, y: 20 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true }}
-                transition={{ delay: i * 0.06 }}
-                className="card-paper group flex flex-col overflow-hidden"
-              >
-                <div
-                  className="relative grid h-60 place-items-center overflow-hidden p-4"
-                  style={samples[g.type] ? { ...paletteVars(samples[g.type].palette), background: "var(--gift-bg)" } : undefined}
-                >
-                  <div className="w-full transition duration-500 group-hover:-rotate-2 group-hover:scale-[1.04]">
-                    {samples[g.type] ? <Thumb gift={samples[g.type]} /> : <div className="text-center text-6xl">{g.emoji}</div>}
-                  </div>
-                </div>
-                <div className="flex flex-1 flex-col p-5">
-                  <h3 className="font-display text-2xl font-bold">
-                    {g.emoji} {g.name}
-                  </h3>
-                  <p className="mt-1 text-ink-soft">{g.blurb}</p>
-                  <p className="mt-2 font-hand text-xl text-blush-deep">↳ {g.touch}</p>
-                  <div className="flex-1" />
-                  <div className="mt-5 grid grid-cols-2 gap-2">
-                    <button className="btn btn-soft whitespace-nowrap !px-3 !py-2.5 text-sm" onClick={() => scratch(g.type)}>✂️ From scratch</button>
-                    <Link href={`/create/${g.type}?mode=ai`} className="btn btn-primary whitespace-nowrap !px-3 !py-2.5 text-sm">✨ With AI</Link>
-                  </div>
-                </div>
-              </motion.div>
+          <p className="mt-2 text-lg text-ink-soft">{GIFT_TYPES.length} kinds of gifts, each with its own reveal.</p>
+          <div className="mt-6 flex flex-wrap gap-2">
+            {GIFT_GROUPS.map((grp) => (
+              <a key={grp.id} href={`#group-${grp.id}`} className="chip">{grp.id}</a>
             ))}
-            <div className="card-paper flex flex-col items-center justify-center gap-3 p-8 text-center" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--color-butter) 70%, white), color-mix(in srgb, var(--color-peach) 70%, white))" }}>
-              <div className="text-5xl">🪄</div>
-              <h3 className="font-display text-2xl font-bold">Not sure what to make?</h3>
-              <p className="text-ink-soft">Tell us who it&apos;s for and what you remember about them. We&apos;ll draft a card to start from.</p>
-              <Link href="/create/card?mode=ai" className="btn btn-primary mt-2">Start with an idea</Link>
-            </div>
           </div>
+          {GIFT_GROUPS.map((grp, gi) => (
+            <div key={grp.id} id={`group-${grp.id}`} className="mt-14 scroll-mt-24">
+              <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1 border-b border-dashed border-ink/15 pb-3">
+                <h3 className="font-display text-3xl font-bold">{grp.id}</h3>
+                <p className="font-hand text-xl text-blush-deep">{grp.blurb}</p>
+              </div>
+              <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {GIFT_TYPES.filter((g) => g.group === grp.id).map((g, i) => (
+                  <motion.div
+                    key={g.type}
+                    initial={{ opacity: 0, y: 20 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true }}
+                    transition={{ delay: (i % 3) * 0.06 }}
+                    className="card-paper group flex flex-col overflow-hidden"
+                  >
+                    <div
+                      className="relative grid h-60 place-items-center overflow-hidden p-4"
+                      style={samples[g.type] ? { ...paletteVars(samples[g.type].palette), background: "var(--gift-bg)" } : undefined}
+                    >
+                      <div className="w-full transition duration-500 group-hover:-rotate-2 group-hover:scale-[1.04]">
+                        {samples[g.type] ? <Thumb gift={samples[g.type]} /> : <div className="text-center text-6xl">{g.emoji}</div>}
+                      </div>
+                    </div>
+                    <div className="flex flex-1 flex-col p-5">
+                      <h3 className="font-display text-2xl font-bold">
+                        {g.emoji} {g.name}
+                      </h3>
+                      <p className="mt-1 text-ink-soft">{g.blurb}</p>
+                      <p className="mt-2 font-hand text-xl text-blush-deep">↳ {g.touch}</p>
+                      <div className="flex-1" />
+                      <div className="mt-5 grid grid-cols-2 gap-2">
+                        <button className="btn btn-soft whitespace-nowrap !px-3 !py-2.5 text-sm" onClick={() => scratch(g.type)}>✂️ From scratch</button>
+                        <Link href={`/create/${g.type}?mode=ai`} className="btn btn-primary whitespace-nowrap !px-3 !py-2.5 text-sm">✨ With AI</Link>
+                      </div>
+                    </div>
+                  </motion.div>
+                ))}
+                {gi === GIFT_GROUPS.length - 1 && (
+                <div className="card-paper flex flex-col items-center justify-center gap-3 p-8 text-center" style={{ background: "linear-gradient(135deg, color-mix(in srgb, var(--color-butter) 70%, white), color-mix(in srgb, var(--color-peach) 70%, white))" }}>
+                  <div className="text-5xl">🪄</div>
+                  <h3 className="font-display text-2xl font-bold">Not sure what to make?</h3>
+                  <p className="text-ink-soft">Tell us who it&apos;s for and what you remember about them. We&apos;ll draft a card to start from.</p>
+                  <Link href="/create/card?mode=ai" className="btn btn-primary mt-2">Start with an idea</Link>
+                </div>
+                )}
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 

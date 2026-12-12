@@ -16,12 +16,15 @@ const BURST = ["🌸", "✨", "💖", "🎀", "⭐", "🌷", "💫", "🫧"];
 export default function RecipientPage() {
   const [gift, setGift] = useState<Gift | null>(null);
   const [stage, setStage] = useState<Stage>("loading");
+  const [contribute, setContribute] = useState(false);
 
   useEffect(() => {
     const read = () => {
       const g = decodeGift(window.location.hash.slice(1));
+      const add = new URLSearchParams(window.location.search).get("add") === "1" && g?.type === "wall";
       setGift(g);
-      setStage(g ? "closed" : "invalid");
+      setContribute(add);
+      setStage(g ? (add ? "open" : "closed") : "invalid");
     };
     read();
     window.addEventListener("hashchange", read);
@@ -60,7 +63,7 @@ export default function RecipientPage() {
   const meta = giftTypeMeta(gift.type);
 
   return (
-    <div className="relative min-h-screen overflow-x-hidden" style={{ ...paletteVars(gift.palette), background: "var(--gift-bg)" }}>
+    <div className={`relative min-h-screen overflow-x-hidden ${gift.palette === "night" ? "on-dark" : ""}`} style={{ ...paletteVars(gift.palette), background: "var(--gift-bg)" }}>
       <header className="relative z-10 flex items-center justify-between px-5 py-4">
         <Logo />
         {stage === "open" && (
@@ -141,7 +144,7 @@ export default function RecipientPage() {
             transition={{ type: "spring", stiffness: 120, damping: 16 }}
             className="flex min-h-[calc(100vh-80px)] flex-col items-center justify-center px-4 pb-16"
           >
-            <GiftView gift={gift} />
+            <GiftView gift={gift} contribute={contribute} />
             <p className="mt-10 text-center text-sm text-ink-soft">
               Made with <Link href="/" className="font-bold underline decoration-wavy">Giftlet</Link>
             </p>

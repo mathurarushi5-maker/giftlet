@@ -1,11 +1,12 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Bouquet } from "@/components/Bouquet";
 import { PageView } from "@/components/PageView";
 import { fontCss, PAGE_ASPECT, paletteVars } from "@/lib/design";
 import type { Gift } from "@/lib/types";
+import { MORE_VIEWS, type ViewProps } from "./MoreViews";
 
 /* ---------------- Card: folds open ---------------- */
 export function CardView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
@@ -267,8 +268,9 @@ export function CollageView({ gift, animate = true }: { gift: Gift; animate?: bo
   );
 }
 
-export function GiftView({ gift, animate = true }: { gift: Gift; animate?: boolean }) {
-  const views = {
+export function GiftView({ gift, animate = true, preview, contribute, editing }: ViewProps) {
+  const More = MORE_VIEWS[gift.type];
+  const views: Partial<Record<Gift["type"], ReactNode>> = {
     card: <CardView gift={gift} animate={animate} />,
     album: <AlbumView gift={gift} animate={animate} />,
     letter: <LetterView gift={gift} />,
@@ -277,7 +279,7 @@ export function GiftView({ gift, animate = true }: { gift: Gift; animate?: boole
   };
   return (
     <div style={paletteVars(gift.palette)} className="flex w-full justify-center">
-      {views[gift.type]}
+      {More ? <More gift={gift} animate={animate} preview={preview} contribute={contribute} editing={editing} /> : views[gift.type]}
     </div>
   );
 }

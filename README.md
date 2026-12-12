@@ -1,19 +1,34 @@
 # 💌 Giftlet
 
-Handmade gifts, made virtual. Giftlet is a clickable prototype for making e-gifts that feel crafted: folded cards, flower bouquets, photo albums, letters with wax seals, and scrapbook collages. Make one from scratch, or describe your idea and let (simulated) AI draft it for you. Then share a link that opens with a little reveal.
+Handmade gifts, made virtual. Giftlet is a clickable prototype for making e-gifts that feel crafted. There are 17 kinds, from folded cards, bouquets and letters with wax seals to mixtapes, jars of notes, jigsaw puzzles, time capsules and group memory walls. Make one from scratch, or describe your idea and let (simulated) AI draft it for you. Then share a link that opens with a little reveal.
 
 ## What you can do
 
-| Gift | Editor | What the recipient sees |
-| --- | --- | --- |
-| 💌 **Card** | Cover and inside pages | The card folds open |
-| 💐 **Bouquet** | Pick flowers, arrange stems, choose wrap and ribbon, write a tag | Stems bloom in one by one |
-| 📔 **Photo album** | Multiple pages with photos and captions | Pages flip |
-| ✉️ **Letter** | Textured paper, handwritten fonts, envelope and wax seal | Tap the seal, the envelope opens, the letter slides out |
-| 🖼️ **Collage** | Free-form scrapbook canvas | Pieces drop in |
+Gift types are grouped on the home page.
+
+| | Gift | Editor | What the recipient sees |
+| --- | --- | --- | --- |
+| **Classics** | 💌 Card | Cover and inside pages | The card folds open |
+| | ✉️ Letter | Textured paper, handwritten fonts, envelope and wax seal | Tap the seal, the envelope opens, the letter slides out |
+| | 🏞️ Postcard | Photo front, message back, stamp and postmark town | Tap to flip it over. The back gets a postmark |
+| | 💐 Bouquet | Pick flowers, arrange stems, choose wrap and ribbon, write a tag | Stems bloom in one by one |
+| | 🦢 Paper craft | Origami crane, heart, star or boat, or a pop-up card, with a hidden note | Tap to unfold it and reveal the note |
+| **Keepsakes** | 📔 Photo album | Multiple pages with photos and captions | Pages flip |
+| | 🖼️ Collage | Free-form scrapbook canvas | Pieces drop in |
+| | 🥧 Recipe card | Dish, servings, time, ingredients, steps and a note | Slides out of a recipe tin |
+| | 🔖 Bookmark | Tall canvas, tassel color | Slides out of a book |
+| | ⏳ Time capsule | A sealed page and an unlock date (includes a 1-minute test option) | Live countdown, then it unlocks |
+| **Playful** | 🎟️ Coupon book | Coupons with emoji, title and fine print | Tap "Redeem" to tear one off (remembered on their device) |
+| | 🫙 Jar of notes | Jar label and lots of short notes | Shake the jar to pull notes one at a time |
+| | 📼 Mixtape | Tape label, shell color, tracklist (with optional links) and a liner note | Reels spin as the tracklist plays through |
+| | 🧶 Friendship bracelet | 2–6 threads, knot pattern, letter beads, charm and note | Weaves itself knot by knot |
+| | 🧩 Puzzle | A canvas page plus difficulty (3×3 or 4×4) | Shuffled pieces. Tap two to swap until it's solved |
+| **Together** | 📌 Memory wall | Banner, board style and notes, plus import of friends' notes | Notes pin onto a cork board |
+| | 📦 Care package | Box label and items, each with an emoji and a note | The box opens and items pop out |
 
 - **Make it from scratch.** Drag, rotate and scale text, stickers, washi tape and your own photos. There are 7 handwriting fonts, 6 paper textures and 7 palettes.
 - **Let AI make it.** Say who it's for, the occasion, the vibe, and a few memories or inside jokes. Giftlet drafts the words, palette and layout, and everything stays editable. Use "Try another draft" to reroll.
+- **Group gifts.** For a memory wall, the Share dialog also has a "collect notes" link (`/g?add=1#…`). Friends who open it can pin a note, and they get back a new link with their note included. Paste that link into the editor's "Collect notes from friends" box to merge it in, or pass it on to the next friend.
 - **Share.** Copy a link. Opening it shows a wrapped gift box, then the reveal animation for that gift type.
 - **My gifts.** Drafts autosave in your browser and are listed on the home page.
 
@@ -55,8 +70,9 @@ src/
     edit/[id]/            The editor (canvas + panels + preview + share)
     g/                    Recipient view (/g#<encoded gift>)
   components/
-    editor/               CanvasEditor (drag/rotate/scale) and side panels
-    views/GiftView.tsx    Reveal animations for all five gift types
+    editor/               CanvasEditor (drag/rotate/scale), side panels, MorePanels for list-based gifts
+    views/GiftView.tsx    Reveal animations for the original five gift types
+    views/MoreViews.tsx   Views and art for the other twelve types
     Bouquet.tsx           SVG bouquet renderer
     PageView.tsx          Read-only page renderer
   lib/

@@ -221,3 +221,9 @@ body::before {
   .floaty { animation: none; }
   html { scroll-behavior: auto; }
 }
+
+/* dark palettes (e.g. Starry night) on the recipient page */
+.on-dark > header .font-display,
+.on-dark .text-ink-soft {
+  color: rgb(255 255 255 / 0.78);
+}

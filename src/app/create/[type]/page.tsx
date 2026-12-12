@@ -7,9 +7,22 @@ import { Suspense, useEffect, useState } from "react";
 import { Header } from "@/components/Header";
 import { toast } from "@/components/Toaster";
 import { AI_STEPS, EXAMPLE_IDEAS, generateDraft } from "@/lib/ai";
-import { GIFT_TYPES, giftTypeMeta, OCCASIONS, VIBES } from "@/lib/design";
+import { CANVAS_TYPES, GIFT_TYPES, giftTypeMeta, OCCASIONS, VIBES } from "@/lib/design";
 import { blankGift, saveGift } from "@/lib/store";
 import type { AIBrief, GiftType } from "@/lib/types";
+
+const CANVAS_POINTS = ["🖍️ 7 handwriting fonts", "📜 6 paper textures & 7 palettes", "🌷 Stickers, tape & photo upload"];
+const SCRATCH: Partial<Record<GiftType, { intro: string; points: string[] }>> = {
+  bouquet: { intro: "Pick flowers from the shelf, drag them into an arrangement, then choose a wrap, ribbon and tag.", points: ["🌸 12 flowers in many colors", "🎀 Wraps, ribbons & a gift tag", "🎨 7 palettes"] },
+  letter: { intro: "Write a long letter in a handwriting font on textured paper, then pick the envelope and wax seal.", points: ["🖍️ 7 handwriting fonts", "📜 6 paper textures", "🕯️ Envelope & wax seal colors"] },
+  recipe: { intro: "Fill in a lined index card: the dish, ingredients, steps and a little note at the bottom.", points: ["🥧 Real recipes or a recipe for something sweeter", "🖍️ Handwriting fonts", "🎨 7 palettes"] },
+  coupons: { intro: "Write a booklet of promises they can redeem: breakfast in bed, one free hug, movie pick.", points: ["🎟️ Up to 12 coupons", "✂️ Recipients tear them off to redeem", "🎨 Coupon colors & palettes"] },
+  jar: { intro: "Fill a jar with folded notes: reasons you love them, memories, open-when notes.", points: ["🫙 Up to 24 notes", "🏷️ Label & lid color", "🎲 They shake it to pull one at random"] },
+  mixtape: { intro: "Label a cassette, choose its color and write out a tracklist with a liner note.", points: ["📼 Up to 16 tracks", "🎧 Each track links to a listen", "🎨 Shell colors & palettes"] },
+  bracelet: { intro: "Choose 2–6 threads and a knot pattern, spell something in letter beads and hang a charm.", points: ["🧶 10 thread colors, 4 patterns", "🔤 Up to 12 letter beads", "💖 Charms & a note"] },
+  wall: { intro: "Set up a board, pin the first note, then share a link so friends can pin theirs too.", points: ["📌 Cork, felt or paper boards", "🫶 Friends add notes via a link", "📥 Import their notes back in"] },
+  carepackage: { intro: "Tuck little things into a box, each with a note about why it's there.", points: ["📦 Up to 12 items", "🏷️ Box color & label", "💌 A note on every item"] },
+};
 
 export default function CreatePage() {
   return (
@@ -25,6 +38,10 @@ function Create() {
   const router = useRouter();
   const params = useSearchParams();
   const meta = giftTypeMeta(type);
+  const scratchCopy = SCRATCH[type] ?? {
+    intro: `Start with a blank ${meta.name.toLowerCase()}. Drag in stickers, washi tape and your own photos, then write in handwritten fonts on textured paper.`,
+    points: CANVAS_TYPES.includes(type) ? CANVAS_POINTS : [],
+  };
   const [brief, setBrief] = useState<AIBrief>({ to: "", from: "", occasion: "", vibe: "", idea: "" });
   const [step, setStep] = useState(-1);
 
@@ -76,12 +93,12 @@ function Create() {
             <div className="text-5xl">✂️</div>
             <h2 className="mt-3 font-display text-2xl font-bold">Make it from scratch</h2>
             <p className="mt-2 text-ink-soft">
-              Start with a blank {meta.name.toLowerCase()}. Drag in stickers, washi tape and your own photos, then write in handwritten fonts on textured paper.
+              {scratchCopy.intro}
             </p>
             <ul className="mt-4 space-y-1.5 text-sm font-semibold">
-              <li>🖍️ 7 handwriting fonts</li>
-              <li>📜 6 paper textures & 7 palettes</li>
-              <li>🌷 Stickers, tape & photo upload</li>
+              {scratchCopy.points.map((p) => (
+                <li key={p}>{p}</li>
+              ))}
             </ul>
             <div className="flex-1" />
             <button className="btn btn-soft mt-6 w-full" onClick={startScratch}>

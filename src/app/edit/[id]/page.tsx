@@ -9,12 +9,16 @@ import { CanvasEditor } from "@/components/editor/CanvasEditor";
 import {
   BouquetSettings, FlowerShelf, GiftSettings, Inspector, LetterSettings, StemInspector, Toolbox,
 } from "@/components/editor/Panels";
+import {
+  BookmarkSettings, BraceletEditor, CapsuleSettings, CarePackageEditor, CouponsEditor, JarEditor, MixtapeEditor, PaperCraftSettings, PostcardSettings, PuzzleSettings, RecipeEditor, WallEditor,
+} from "@/components/editor/MorePanels";
 import { Logo } from "@/components/Header";
 import { toast } from "@/components/Toaster";
 import { GiftView, WaxSeal } from "@/components/views/GiftView";
+import { CreaseLines, PostmarkLines, PuzzleCuts } from "@/components/views/MoreViews";
 import { generateDraft } from "@/lib/ai";
-import { flowerById, fontCss, giftTypeMeta, PAGE_ASPECT, paletteVars } from "@/lib/design";
-import { fileToDataUrl, getGift, page as newPage, photoEl, saveGift, shareUrl, stickerEl, tapeEl, textEl, uid } from "@/lib/store";
+import { CANVAS_TYPES, flowerById, fontCss, giftTypeMeta, PAGE_ASPECT, paletteVars } from "@/lib/design";
+import { contributeUrl, fileToDataUrl, getGift, page as newPage, photoEl, saveGift, shareUrl, stickerEl, tapeEl, textEl, uid } from "@/lib/store";
 import type { Gift, GiftElement, Stem } from "@/lib/types";
 
 export default function EditPage() {
@@ -119,7 +123,14 @@ function Editor() {
     );
 
   const meta = giftTypeMeta(gift.type);
-  const isCanvas = gift.type === "card" || gift.type === "album" || gift.type === "collage";
+  const isCanvas = CANVAS_TYPES.includes(gift.type);
+  const isList = !isCanvas && gift.type !== "bouquet" && gift.type !== "letter";
+  const patchData = <K extends keyof Gift>(key: K) => (p: object) => update((g) => ({ ...g, [key]: { ...(g[key] as object), ...p } }));
+  const stageWidth: Partial<Record<Gift["type"], number>> = { collage: 760, album: 520, postcard: 680, bookmark: 220, puzzle: 520, papercraft: 520, capsule: 440 };
+  const underlay =
+    gift.type === "postcard" && pageIdx === 1 ? <PostmarkLines gift={gift} /> :
+    gift.type === "puzzle" ? <PuzzleCuts n={gift.puzzle!.grid} /> :
+    gift.type === "papercraft" ? <CreaseLines shape={gift.papercraft!.shape} /> : null;
   const currentPage = gift.pages[pageIdx];
   const selEl = isCanvas ? currentPage?.elements.find((e) => e.id === selected) : undefined;
   const selStem = gift.type === "bouquet" ? gift.bouquet!.stems.find((s) => s.id === selected) : undefined;
@@ -142,6 +153,7 @@ function Editor() {
     saveGift(gift);
     setShare(shareUrl(gift));
   };
+  const collectUrl = share && gift.type === "wall" ? contributeUrl(gift) : null;
 
   const patchStem = (sid: string, p: Partial<Stem>) =>
     update((g) => ({ ...g, bouquet: { ...g.bouquet!, stems: g.bouquet!.stems.map((s) => (s.id === sid ? { ...s, ...p } : s)) } }));
@@ -152,7 +164,8 @@ function Editor() {
     setSelected(s.id);
   };
 
-  const pageLabel = (i: number) => (gift.type === "card" ? (i === 0 ? "Cover" : "Inside") : `Page ${i + 1}`);
+  const pageLabel = (i: number) =>
+    gift.type === "card" ? (i === 0 ? "Cover" : "Inside") : gift.type === "postcard" ? (i === 0 ? "Front" : "Back") : `Page ${i + 1}`;
 
   return (
     <div className="flex min-h-screen flex-col" style={paletteVars(gift.palette)}>
@@ -201,13 +214,20 @@ function Editor() {
           )}
           {gift.type === "bouquet" && <FlowerShelf onAdd={addStem} />}
           {gift.type === "letter" && <LetterSettings gift={gift} onChange={(p) => update((g) => ({ ...g, letter: { ...g.letter!, ...p } }))} />}
+          {gift.type === "recipe" && <RecipeEditor gift={gift} onChange={patchData("recipe")} />}
+          {gift.type === "coupons" && <CouponsEditor gift={gift} onChange={patchData("coupons")} />}
+          {gift.type === "jar" && <JarEditor gift={gift} onChange={patchData("jar")} />}
+          {gift.type === "mixtape" && <MixtapeEditor gift={gift} onChange={patchData("mixtape")} />}
+          {gift.type === "bracelet" && <BraceletEditor gift={gift} onChange={patchData("bracelet")} />}
+          {gift.type === "wall" && <WallEditor gift={gift} onChange={patchData("wall")} />}
+          {gift.type === "carepackage" && <CarePackageEditor gift={gift} onChange={patchData("carepackage")} />}
         </aside>
 
         {/* STAGE */}
         <main className="order-1 flex flex-col items-center gap-4 rounded-3xl p-4 sm:p-8 lg:order-2" style={{ background: "var(--gift-bg)" }}>
           {isCanvas && currentPage && (
             <>
-              <div className="w-full" style={{ maxWidth: gift.type === "collage" ? 760 : gift.type === "album" ? 520 : 440 }}>
+              <div className="w-full" style={{ maxWidth: stageWidth[gift.type] ?? 440 }}>
                 <CanvasEditor
                   page={currentPage}
                   texture={gift.texture}
@@ -217,6 +237,7 @@ function Editor() {
                   onUpdate={patchEl}
                   onPhotoRequest={(eid) => requestPhoto(eid)}
                   onEditText={() => setTimeout(() => textRef.current?.focus(), 30)}
+                  underlay={underlay}
                 />
               </div>
               {gift.pages.length > 1 || gift.type === "album" ? (
@@ -255,6 +276,12 @@ function Editor() {
                 </div>
               ) : null}
             </>
+          )}
+
+          {isList && (
+            <div className="flex w-full justify-center" style={paletteVars(gift.palette)}>
+              <GiftView key={gift.type} gift={gift} animate={false} editing />
+            </div>
           )}
 
           {gift.type === "bouquet" && (
@@ -326,7 +353,12 @@ function Editor() {
             />
           ) : (
             <div className="space-y-6">
-              <GiftSettings gift={gift} onChange={patchGift} showTexture={gift.type !== "bouquet"} />
+              <GiftSettings gift={gift} onChange={patchGift} showTexture={isCanvas || gift.type === "letter"} />
+              {gift.type === "postcard" && <PostcardSettings gift={gift} onChange={patchData("postcard")} />}
+              {gift.type === "bookmark" && <BookmarkSettings gift={gift} onChange={patchData("bookmark")} />}
+              {gift.type === "papercraft" && <PaperCraftSettings gift={gift} onChange={patchData("papercraft")} />}
+              {gift.type === "puzzle" && <PuzzleSettings gift={gift} onChange={patchData("puzzle")} />}
+              {gift.type === "capsule" && <CapsuleSettings gift={gift} onChange={patchData("capsule")} />}
               {gift.type === "bouquet" && <BouquetSettings gift={gift} onChange={(p) => update((g) => ({ ...g, bouquet: { ...g.bouquet!, ...p } }))} />}
               {isCanvas && <p className="text-xs text-ink-soft">Select something on the page to edit it.</p>}
             </div>
@@ -349,7 +381,7 @@ function Editor() {
               <button className="btn btn-soft !py-2" onClick={() => setPreview(false)}>✕ Close</button>
             </div>
             <div className="flex min-h-[80vh] items-center justify-center pb-16">
-              <GiftView gift={gift} />
+              <GiftView gift={gift} preview />
             </div>
           </motion.div>
         )}
@@ -388,6 +420,30 @@ function Editor() {
                   Copy
                 </button>
               </div>
+              {collectUrl && (
+                <div className="mt-5 rounded-2xl bg-butter/40 p-4">
+                  <p className="font-display text-lg font-bold">📌 Collect notes from friends first</p>
+                  <p className="mt-1 text-sm text-ink-soft">
+                    Send this link to friends. Each person pins a note and gets a new link to send back to you (or to the next friend). Paste returned links into the editor to import their notes.
+                  </p>
+                  <div className="mt-3 flex gap-2">
+                    <input readOnly className="field font-mono text-xs" value={collectUrl} onFocus={(e) => e.target.select()} aria-label="Collect notes link" />
+                    <button
+                      className="btn btn-soft shrink-0"
+                      onClick={async () => {
+                        try {
+                          await navigator.clipboard.writeText(collectUrl);
+                          toast("Collect link copied 📌");
+                        } catch {
+                          toast("Select the link and copy it manually");
+                        }
+                      }}
+                    >
+                      Copy
+                    </button>
+                  </div>
+                </div>
+              )}
               {share.length > 60000 && <p className="mt-2 text-xs text-ink-soft">Psst: photos make this link long. It works in modern browsers, but some chat apps may trim it.</p>}
               <div className="mt-5 flex flex-wrap gap-2">
                 <a className="btn btn-soft" href={share} target="_blank" rel="noreferrer">Open as recipient ↗</a>

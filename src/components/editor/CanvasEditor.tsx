@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, type ReactNode } from "react";
 import { ElementContent, elementBoxStyle } from "@/components/PageView";
 import type { GiftElement, Page } from "@/lib/types";
 
@@ -15,6 +15,7 @@ export function CanvasEditor({
   onUpdate,
   onPhotoRequest,
   onEditText,
+  underlay,
 }: {
   page: Page;
   texture: string;
@@ -24,6 +25,8 @@ export function CanvasEditor({
   onUpdate: (id: string, patch: Partial<GiftElement>) => void;
   onPhotoRequest: (id: string) => void;
   onEditText: () => void;
+  /** Decorations drawn beneath the elements (postcard lines, puzzle cuts…). */
+  underlay?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
 
@@ -72,6 +75,7 @@ export function CanvasEditor({
       style={{ aspectRatio: aspect, overflow: "visible" }}
       onPointerDown={() => onSelect(null)}
     >
+      {underlay}
       {page.elements.map((el) => {
         const selected = el.id === selectedId;
         return (

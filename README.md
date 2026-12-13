@@ -2,6 +2,8 @@
 
 Handmade gifts, made virtual. Giftlet is a clickable prototype for making e-gifts that feel crafted. There are 17 kinds, from folded cards, bouquets and letters with wax seals to mixtapes, jars of notes, jigsaw puzzles, time capsules and group memory walls. Make one from scratch, or describe your idea and let (simulated) AI draft it for you. Then share a link that opens with a little reveal.
 
+**Live:** https://mathurarushi5-maker.github.io/giftlet/
+
 ## What you can do
 
 Gift types are grouped on the home page.
@@ -28,7 +30,7 @@ Gift types are grouped on the home page.
 
 - **Make it from scratch.** Drag, rotate and scale text, stickers, washi tape and your own photos. There are 7 handwriting fonts, 6 paper textures and 7 palettes.
 - **Let AI make it.** Say who it's for, the occasion, the vibe, and a few memories or inside jokes. Giftlet drafts the words, palette and layout, and everything stays editable. Use "Try another draft" to reroll.
-- **Group gifts.** For a memory wall, the Share dialog also has a "collect notes" link (`/g?add=1#…`). Friends who open it can pin a note, and they get back a new link with their note included. Paste that link into the editor's "Collect notes from friends" box to merge it in, or pass it on to the next friend.
+- **Group gifts.** For a memory wall, the Share dialog also has a "collect notes" link (`/g/?add=1#…`). Friends who open it can pin a note, and they get back a new link with their note included. Paste that link into the editor's "Collect notes from friends" box to merge it in, or pass it on to the next friend.
 - **Share.** Copy a link. Opening it shows a wrapped gift box, then the reveal animation for that gift type.
 - **My gifts.** Drafts autosave in your browser and are listed on the home page.
 
@@ -41,19 +43,23 @@ npm install
 npm run dev        # http://localhost:3000
 ```
 
-Production build:
+Production build (a fully static site written to `out/`):
 
 ```bash
 npm run build
-npm start
+npx serve out      # or any static file server
 ```
 
 Lint: `npm run lint`
 
+## Hosting
+
+The app is exported as plain static files (`output: "export"` in `next.config.ts`), so any static host works. It's deployed to GitHub Pages by `.github/workflows/pages.yml` on every push to `main`. The workflow sets `NEXT_PUBLIC_BASE_PATH=/giftlet` so links and share URLs work under the repo subpath. Leave it unset for hosts that serve from the domain root.
+
 ## How it works (prototype notes)
 
 - **The AI is simulated.** `src/lib/ai.ts` is a deterministic, on-device template generator that uses the recipient, occasion, vibe and memories you type. There are no API keys and no network calls. You could swap in a real LLM later by returning the same `Gift` shape.
-- **No backend.** Gifts are stored in `localStorage` (`giftlet:gifts:v1`). Share links carry the whole gift, compressed with [lz-string](https://github.com/pieroxy/lz-string), in the URL hash: `/g#<data>`. Hash data isn't sent to a server. Uploaded photos are downscaled before saving, but gifts with many photos still produce long links.
+- **No backend.** Gifts are stored in `localStorage` (`giftlet:gifts:v1`). Share links carry the whole gift, compressed with [lz-string](https://github.com/pieroxy/lz-string), in the URL hash: `/g/#<data>`. Hash data isn't sent to a server. Uploaded photos are downscaled before saving, but gifts with many photos still produce long links.
 - **Responsive canvas.** Element sizes use container-query units (`cqw`), so a gift looks the same in the editor, the preview and on the recipient's phone.
 
 ## Stack
@@ -66,9 +72,9 @@ Next.js 15 (App Router) · React 19 · TypeScript · Tailwind CSS v4 · Framer M
 src/
   app/
     page.tsx              Landing page, gift types, "My gifts"
-    create/[type]/        Choose "from scratch" or "Let AI make it"
-    edit/[id]/            The editor (canvas + panels + preview + share)
-    g/                    Recipient view (/g#<encoded gift>)
+    create/[type]/        Choose "from scratch" or "Let AI make it" (pre-rendered for all 17 types)
+    edit/                 The editor (/edit/?id=<gift id>: canvas, panels, preview, share)
+    g/                    Recipient view (/g/#<encoded gift>)
   components/
     editor/               CanvasEditor (drag/rotate/scale), side panels, MorePanels for list-based gifts
     views/GiftView.tsx    Reveal animations for the original five gift types

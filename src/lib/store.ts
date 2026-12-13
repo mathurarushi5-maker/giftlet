@@ -56,7 +56,7 @@ export function decodeGift(code: string): Gift | null {
 }
 
 export function shareUrl(gift: Gift): string {
-  return `${window.location.origin}/g#${encodeGift(gift)}`;
+  return `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/g/#${encodeGift(gift)}`;
 }
 
 /** Downscale an uploaded image so gifts stay small enough for localStorage and share links. */
@@ -361,5 +361,5 @@ export function blankGift(type: GiftType): Gift {
 
 /** URL that opens a memory wall straight into "add your note" mode. */
 export function contributeUrl(gift: Gift): string {
-  return `${window.location.origin}/g?add=1#${encodeGift(gift)}`;
+  return `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH ?? ""}/g/?add=1#${encodeGift(gift)}`;
 }

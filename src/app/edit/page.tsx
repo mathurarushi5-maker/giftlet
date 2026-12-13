@@ -2,7 +2,7 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
-import { useParams, useSearchParams } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Bouquet } from "@/components/Bouquet";
 import { CanvasEditor } from "@/components/editor/CanvasEditor";
@@ -30,8 +30,8 @@ export default function EditPage() {
 }
 
 function Editor() {
-  const { id } = useParams<{ id: string }>();
   const params = useSearchParams();
+  const id = params.get("id") ?? "";
   const [gift, setGift] = useState<Gift | null | undefined>(undefined);
   const [pageIdx, setPageIdx] = useState(0);
   const [selected, setSelected] = useState<string | null>(null);

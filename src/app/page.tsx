@@ -110,7 +110,7 @@ export default function Home() {
   const scratch = (type: GiftType) => {
     const g = blankGift(type);
     saveGift(g);
-    router.push(`/edit/${g.id}`);
+    router.push(`/edit?id=${g.id}`);
   };
 
   const remove = (id: string) => {
@@ -272,7 +272,7 @@ export default function Home() {
           <div className="mt-8 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {mine.map((g) => (
               <div key={g.id} className="card-paper flex flex-col overflow-hidden">
-                <Link href={`/edit/${g.id}`} className="grid h-44 place-items-center overflow-hidden p-3" style={{ ...paletteVars(g.palette), background: "var(--gift-bg)" }}>
+                <Link href={`/edit?id=${g.id}`} className="grid h-44 place-items-center overflow-hidden p-3" style={{ ...paletteVars(g.palette), background: "var(--gift-bg)" }}>
                   <div className="w-full scale-90">
                     <Thumb gift={g} />
                   </div>
@@ -285,7 +285,7 @@ export default function Home() {
                   </p>
                   <div className="flex-1" />
                   <div className="mt-3 flex gap-1.5">
-                    <Link href={`/edit/${g.id}`} className="btn btn-soft flex-1 !px-2 !py-1.5 text-sm">Edit</Link>
+                    <Link href={`/edit?id=${g.id}`} className="btn btn-soft flex-1 !px-2 !py-1.5 text-sm">Edit</Link>
                     <button className="btn btn-ghost !px-2 !py-1.5 text-sm" title="Copy share link" onClick={() => copy(g)}>🔗</button>
                     <a href={shareUrl(g)} target="_blank" rel="noreferrer" className="btn btn-ghost !px-2 !py-1.5 text-sm" title="Open as recipient">👀</a>
                     <button className="btn btn-ghost !px-2 !py-1.5 text-sm" title="Delete" onClick={() => remove(g.id)}>🗑️</button>
